@@ -6,7 +6,8 @@
                 "${workspaceFolder}/**",
                 "/opt/homebrew/include",
                 "/opt/homebrew/include/grpc",
-                "${workspaceFolder}/src/generated"
+                "${workspaceFolder}/src/generated",
+                "${workspaceFolder}/src/include"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/clang++",

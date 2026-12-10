@@ -37,6 +37,8 @@ add_library(droidlet_proto STATIC
 # Include generated headers
 target_include_directories(droidlet_proto PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/generated
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 # Link protobuf and gRPC
@@ -48,6 +50,7 @@ target_link_libraries(droidlet_proto PUBLIC
 # Main application
 add_executable(droidlet
     src/main.cpp
+    src/ConfigReader.cpp
 )
 
 target_link_libraries(droidlet PRIVATE

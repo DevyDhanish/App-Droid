@@ -1,0 +1,6 @@
+{
+    "grpc_port" : 5567,
+    "avd_path" : "",
+    "emulator_path" : "",
+    "adb_path" : ""
+}
