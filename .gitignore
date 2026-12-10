@@ -1,0 +1,79 @@
+
+# ==============================
+# CMake Build Files
+# ==============================
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+
+# ==============================
+# Compiled Binaries & Libraries
+# ==============================
+*.o
+*.obj
+*.a
+*.dylib
+*.so
+*.dll
+*.exe
+*.app
+*.framework
+
+# ==============================
+# Generated Build Artifacts
+# ==============================
+*.pb.o
+*.grpc.pb.o
+
+# ==============================
+# macOS
+# ==============================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ==============================
+# Xcode
+# ==============================
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# ==============================
+# VS Code
+# ==============================
+.vscode/*
+!.vscode/c_cpp_properties.json
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ==============================
+# CLion
+# ==============================
+.idea/
+cmake-build-debug/
+cmake-build-release/
+
+# ==============================
+# Temporary Files
+# ==============================
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# ==============================
+# Environment & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
