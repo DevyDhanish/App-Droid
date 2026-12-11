@@ -6,7 +6,7 @@ project(Droidlet LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-
+# Dependencies
 find_package(gRPC CONFIG REQUIRED)
 
 if(NOT TARGET protobuf::libprotobuf)
@@ -24,35 +24,45 @@ set(PROTO_HDRS
     src/generated/emulator_controller.pb.h
 )
 
-set(BUILD_DIRS
-    build/
-)
-
-# Build generated files into a static library
+# Protobuf static library
 add_library(droidlet_proto STATIC
     ${PROTO_SRCS}
     ${PROTO_HDRS}
 )
 
-# Include generated headers
 target_include_directories(droidlet_proto PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/generated
     ${CMAKE_CURRENT_SOURCE_DIR}/src/include
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-# Link protobuf and gRPC
 target_link_libraries(droidlet_proto PUBLIC
     protobuf::libprotobuf
     gRPC::grpc++
 )
 
+file(GLOB_RECURSE DROIDLET_SOURCES
+    CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+)
+
 # Main application
 add_executable(droidlet
-    src/main.cpp
-    src/ConfigReader.cpp
+    "${DROIDLET_SOURCES}"
 )
 
 target_link_libraries(droidlet PRIVATE
     droidlet_proto
+)
+
+# Put executable in build directory
+set_target_properties(droidlet PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+)
+
+# Copy config.json into build directory
+configure_file(
+    "${CMAKE_SOURCE_DIR}/config.json"
+    "${CMAKE_BINARY_DIR}/config.json"
+    COPYONLY
 )

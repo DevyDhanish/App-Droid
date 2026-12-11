@@ -77,3 +77,6 @@ cmake-build-release/
 .env
 .env.*
 !.env.example
+
+# Annotation (auto-generated)
+.annotation/
