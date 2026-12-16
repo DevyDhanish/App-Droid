@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Dependencies
 find_package(gRPC CONFIG REQUIRED)
+find_package(SDL3 CONFIG REQUIRED)
 
 if(NOT TARGET protobuf::libprotobuf)
     find_package(Protobuf REQUIRED)
@@ -53,6 +54,7 @@ add_executable(droidlet
 
 target_link_libraries(droidlet PRIVATE
     droidlet_proto
+    SDL3::SDL3
 )
 
 # Put executable in build directory

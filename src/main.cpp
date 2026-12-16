@@ -1,35 +1,67 @@
+#include <chrono>
+#include <format>
 #include <iostream>
-#include "ConfigReader.hpp"
-#include "common/common.hpp"
+#include <string>
+#include <thread>
 #include <vector>
 
+#include "adb/adb.hpp"
+#include "ConfigReader.hpp"
+#include "common/common.hpp"
+#include "display/display.hpp"
+#include "emulator/emulator.hpp"
+
 int
-main () {
-	ConfigReader *jsonConfigReader = new JsonConfigReader ();
+main (int argc, char *argv[]) {
+	JsonConfigReader config_reader;
+	const Config config = config_reader.ReadConfig ("config.json");
 
-	Config config = jsonConfigReader->ReadConfig ("config.json");
+	std::vector<std::string> emulator_args {
+	        "-avd", config.GetAvdName (), "-port", "5554"};
+#ifdef NDEBUG
+	emulator_args.push_back ("-no-window");
+#endif
+	emulator_args.push_back ("-no-boot-anim");
+	emulator_args.push_back ("-grpc");
+	emulator_args.push_back (config.GetGrpcPort ());
 
-	std::cout << config.GetAdbPath () << "\n";
-	std::cout << config.GetGrpcPort () << "\n";
-
-	std::vector<std::string> emu_args = {};
-
-	// -avd $avd_name -no-window -no-boot-anim -grpc 5567
-	emu_args.push_back ("-avd");
-	emu_args.push_back (config.GetAvdName ());
-	// emu_args.push_back ("-no-window");
-	emu_args.push_back ("-no-boot-anim");
-	emu_args.push_back ("-grpc");
-	emu_args.push_back (config.GetGrpcPort ());
-
-	std::optional<ProcessManager::ProcessId>
-	        pid = g_ProcessManager.Start (
-	                config.GetEmulatorPath (),
-	                emu_args);
-
+	const auto emulator_pid = g_ProcessManager.Start (
+	        config.GetEmulatorPath (), emulator_args);
+	if (!emulator_pid) {
+		std::cerr << "Could not start Android emulator\n";
+		return 1;
+	}
 	std::cout << "Emulator started\n";
 
-	g_ProcessManager.WaitForExit (pid.value ());
+	std::string host_port =
+	        std::format ("localhost:{}", config.GetGrpcPort ());
+	EmulatorGrpcController emulator;
+	const std::shared_ptr<grpc::Channel> channel =
+	        emulator.CreateChannel (host_port);
 
-	return 0;
+	if (!channel->WaitForConnected (
+	            std::chrono::system_clock::now () + std::chrono::seconds (30))) {
+		std::cerr << "Failed to connect to emulator gRPC\n";
+		return 1;
+	}
+	std::cout << "Connected to emulator gRPC\n";
+
+	AdbController adb (config.GetAdbPath ());
+	bool adb_connected = false;
+	const auto adb_deadline = std::chrono::steady_clock::now () +
+	                          std::chrono::seconds (60);
+	while (!adb_connected && std::chrono::steady_clock::now () < adb_deadline) {
+		adb_connected = adb.StartServerAndConnect ();
+		if (!adb_connected)
+			std::this_thread::sleep_for (std::chrono::milliseconds (500));
+	}
+	if (!adb_connected) {
+		std::cerr << "Could not connect ADB to the Android emulator\n";
+		return 1;
+	}
+
+	SdlDisplay display;
+	const int result = display.Run (emulator, adb, channel);
+	emulator.StopScreenshotStream ();
+	return result;
 }

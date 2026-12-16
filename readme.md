@@ -80,8 +80,8 @@ The Android emulator is responsible for running the application. Droidlet is res
 | Platform | Support |
 |---|---|
 | macOS | Primary platform |
-| Windows | Not currently supported |
-| Linux | Not currently supported |
+| Windows | working |
+| Linux | working |
 
 Droidlet is currently being developed specifically for macOS.
 
