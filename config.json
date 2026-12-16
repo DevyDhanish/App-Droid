@@ -1,7 +1,10 @@
 {
-    "avd_name" : "Pixel",
+    "avd_name" : "small_phone",
     "emulator_path" : "/Users/daniel/Library/Android/sdk/emulator/emulator",
     "avdmanager_path" : "/Users/daniel/Library/Android/sdk/cmdline-tools/23.0/bin/avdmanager",
     "adb_path" : "/Users/daniel/Library/Android/sdk/platform-tools/adb",
-    "grpc_port" : "5567"
+    "grpc_port" : "5567",
+    "app_packages": {
+        "youtube": "com.google.android.youtube"
+    }
 }

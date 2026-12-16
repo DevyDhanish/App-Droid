@@ -6,6 +6,40 @@
 #include <thread>
 #include <SDL3/SDL.h>
 
+namespace {
+struct FrameLayout {
+	SDL_FRect source;
+	SDL_FRect destination;
+	float scale;
+};
+
+FrameLayout
+GetFrameLayout (
+	        SDL_Renderer *renderer,
+	        const EmulatorGrpcController::ScreenshotFrame &frame) {
+	int output_width = 0;
+	int output_height = 0;
+	SDL_GetRenderOutputSize (renderer, &output_width, &output_height);
+	const int top_inset = static_cast<int> (frame.height * 0.05f);
+	const int bottom_inset = static_cast<int> (frame.height * 0.05f);
+	const SDL_FRect source {
+	        0, static_cast<float> (top_inset),
+	        static_cast<float> (frame.width),
+	        static_cast<float> (
+	                std::max (1, frame.height - top_inset - bottom_inset))};
+	const float scale = std::min (
+	        static_cast<float> (output_width) / source.w,
+	        static_cast<float> (output_height) / source.h);
+	const float destination_width = source.w * scale;
+	const float destination_height = source.h * scale;
+	const SDL_FRect destination {
+	        (output_width - destination_width) / 2.0f,
+	        (output_height - destination_height) / 2.0f,
+	        destination_width, destination_height};
+	return {source, destination, scale};
+}
+}
+
 int
 SdlDisplay::Run (
 	        EmulatorGrpcController &emulator, AdbController &adb,
@@ -45,7 +79,7 @@ SdlDisplay::Run (
 					emulator.StartScreenshotStream (channel);
 				} else {
 					if (mouse_pressed) {
-						emulator.SendTouch (0, 0, false);
+						emulator.SendTouch (last_touch_x, last_touch_y, false);
 						mouse_pressed = false;
 					}
 					emulator.StopScreenshotStream ();
@@ -109,22 +143,23 @@ SdlDisplay::ForwardInput (
 	if (!SDL_RenderCoordinatesFromWindow (
 	            renderer, pointer_x, pointer_y, &render_x, &render_y))
 		return;
-	int output_width = 0;
-	int output_height = 0;
-	SDL_GetRenderOutputSize (renderer, &output_width, &output_height);
-	const float scale = std::max (
-	        static_cast<float> (output_width) / frame.width,
-	        static_cast<float> (output_height) / frame.height);
-	const float destination_width = frame.width * scale;
-	const float destination_height = frame.height * scale;
-	const float destination_x = (output_width - destination_width) / 2.0f;
-	const float destination_y = (output_height - destination_height) / 2.0f;
+	const FrameLayout layout = GetFrameLayout (renderer, frame);
+	if (render_x < layout.destination.x || render_y < layout.destination.y ||
+	    render_x >= layout.destination.x + layout.destination.w ||
+	    render_y >= layout.destination.y + layout.destination.h)
+		return;
 	const int image_x = std::clamp (
-	        static_cast<int> ((render_x - destination_x) / scale),
+	        static_cast<int> (
+	                (render_x - layout.destination.x) / layout.scale +
+	                layout.source.x),
 	        0, frame.width - 1);
 	const int image_y = std::clamp (
-	        static_cast<int> ((render_y - destination_y) / scale),
+	        static_cast<int> (
+	                (render_y - layout.destination.y) / layout.scale +
+	                layout.source.y),
 	        0, frame.height - 1);
+	last_touch_x = image_x;
+	last_touch_y = image_y;
 	emulator.SendTouch (image_x, image_y, pressed);
 }
 
@@ -155,23 +190,13 @@ SdlDisplay::RenderFrame (	const EmulatorGrpcController::ScreenshotFrame &frame) 
 		}
 	}
 
-	int output_width = 0;
-	int output_height = 0;
-	SDL_GetRenderOutputSize (renderer, &output_width, &output_height);
-	const float scale = std::max (
-	        static_cast<float> (output_width) / frame.width,
-	        static_cast<float> (output_height) / frame.height);
-	const float destination_width = frame.width * scale;
-	const float destination_height = frame.height * scale;
-	const SDL_FRect destination {
-	        (output_width - destination_width) / 2.0f,
-	        (output_height - destination_height) / 2.0f,
-	        destination_width, destination_height};
+	const FrameLayout layout = GetFrameLayout (renderer, frame);
 
 	SDL_SetRenderDrawColor (renderer, 0, 0, 0, 255);
 	SDL_RenderClear (renderer);
 	if (texture != nullptr)
-		SDL_RenderTexture (renderer, texture, nullptr, &destination);
+		SDL_RenderTexture (
+		        renderer, texture, &layout.source, &layout.destination);
 	SDL_RenderPresent (renderer);
 }
 

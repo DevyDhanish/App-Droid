@@ -26,4 +26,6 @@ class SdlDisplay {
 	uint64_t rendered_sequence = UINT64_MAX;
 	bool window_visible = false;
 	bool mouse_pressed = false;
+	int last_touch_x = 0;
+	int last_touch_y = 0;
 };

@@ -2,6 +2,7 @@
 #pragma once
 
 #include <string>
+#include <unordered_map>
 
 class Config
 {
@@ -11,6 +12,7 @@ private:
     std::string avdmanager_path;
     std::string adb_path;
     std::string grpc_port;
+    std::unordered_map<std::string, std::string> app_packages;
 
 public:
     Config() = default;
@@ -20,13 +22,15 @@ public:
         const std::string& emulator,
         const std::string& avdmanager,
         const std::string& adb,
-        const std::string& rpc_port
+        const std::string& rpc_port,
+        const std::unordered_map<std::string, std::string>& apps = {}
     )
         : avd_name(avd),
           emulator_path(emulator),
           avdmanager_path(avdmanager),
           adb_path(adb),
-          grpc_port(rpc_port)
+          grpc_port(rpc_port),
+          app_packages(apps)
     {
     }
 
@@ -36,6 +40,7 @@ public:
     const std::string& GetAvdManagerPath() const { return avdmanager_path; }
     const std::string& GetAdbPath() const { return adb_path; }
     const std::string& GetGrpcPort() const {return grpc_port; }
+    const std::unordered_map<std::string, std::string>& GetAppPackages() const { return app_packages; }
 
     // Setters
     void SetAvdName(const std::string& value) { avd_name = value; }
@@ -57,4 +62,9 @@ class ConfigReader{
 class JsonConfigReader : public ConfigReader{
     public:
     Config ReadConfig(const std::string& config_file_path) const override;
+    void WriteAppPackage(
+        const std::string& config_file_path,
+        const std::string& app_name,
+        const std::string& package_name
+    ) const;
 };

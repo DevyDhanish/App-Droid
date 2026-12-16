@@ -12,8 +12,10 @@ using grpc::Status;
 
 std::shared_ptr<grpc::Channel>
 EmulatorGrpcController::CreateChannel (std::string &host_name_port) {
-	channel = grpc::CreateChannel (
-	        host_name_port, grpc::InsecureChannelCredentials ());
+	grpc::ChannelArguments channel_args;
+	channel_args.SetMaxReceiveMessageSize (64 * 1024 * 1024);
+	channel = grpc::CreateCustomChannel (
+	        host_name_port, grpc::InsecureChannelCredentials (), channel_args);
 	return channel;
 }
 
