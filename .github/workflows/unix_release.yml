@@ -48,7 +48,12 @@ jobs:
       run: |
           sudo apt-get install -y libsdl3-dev
 
-
+    - name: generate proto files
+      shell: bash
+      run: |
+        chmod +x ./scripts/proto_gen.sh
+        ./script/proto_gen.sh
+        
     - name: Set reusable strings
       # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
       id: strings
