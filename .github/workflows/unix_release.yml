@@ -34,6 +34,17 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Install gRPC and Protobuf
+      
+      run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgrpc++-dev \
+            libprotobuf-dev \
+            protobuf-compiler \
+            protobuf-compiler-grpc
+
+
     - name: Set reusable strings
       # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
       id: strings
