@@ -51,8 +51,8 @@ jobs:
     - name: generate proto files
       shell: bash
       run: |
-        chmod +x ./scripts/proto_gen.sh
-        ./scripts/proto_gen.sh
+        mkdir -p src/generated
+        protoc -I=protos/ --cpp_out=src/generated --grpc_out=src/generated --plugin=protoc-gen-grpc="$(which grpc_cpp_plugin)" protos/emulator_controller.proto
 
     - name: Set reusable strings
       # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
