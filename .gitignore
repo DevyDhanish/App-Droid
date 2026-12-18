@@ -12,6 +12,10 @@ compile_commands.json
 CTestTestfile.cmake
 Testing/
 
+
+# proto gen files
+src/generated/*
+
 # ==============================
 # Compiled Binaries & Libraries
 # ==============================
