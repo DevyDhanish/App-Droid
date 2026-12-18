@@ -1,11 +1,11 @@
 {
-    "avd_name" : "small_phone",
-    "emulator_path" : "/Users/daniel/Library/Android/sdk/emulator/emulator",
-    "avdmanager_path" : "/Users/daniel/Library/Android/sdk/cmdline-tools/23.0/bin/avdmanager",
-    "adb_path" : "/Users/daniel/Library/Android/sdk/platform-tools/adb",
+    "avd_name" : "avd name",
+    "emulator_path" : "emulator executable path",
+    "avdmanager_path" : "avdmanager path",
+    "adb_path" : "adb path",
     "grpc_port" : "5567",
-    "aapt_path" : "/Users/daniel/Library/Android/sdk/build-tools/36.0.0/aapt2",
+    "aapt_path" : "aapt2 path",
     "app_packages": {
-        "youtube": "com.google.android.youtube"
+        "app name": "app name in android"
     }
 }
