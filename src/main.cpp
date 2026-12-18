@@ -45,9 +45,6 @@ main (int argc, char *argv[]) {
 
 	JsonConfigReader config_reader;
 	std::string config_path = "config.json";
-	if (std::filesystem::exists ("../CMakeLists.txt") &&
-	    std::filesystem::exists ("../config.json"))
-		config_path = "../config.json";
 	const Config config = config_reader.ReadConfig (config_path);
 	std::string package_to_run;
 	if (command == "run") {
@@ -60,11 +57,12 @@ main (int argc, char *argv[]) {
 		package_to_run = app->second;
 	}
 
-	std::vector<std::string> emulator_args {
-	        "-avd", config.GetAvdName (), "-port", "5554"};
-#ifdef NDEBUG
-	emulator_args.push_back ("-no-window");
-#endif
+	std::vector<std::string> emulator_args{
+		"-avd", config.GetAvdName (), "-port", "5554"
+	};
+
+	// emulator_args.push_back ("-no-window");
+
 	emulator_args.push_back ("-no-boot-anim");
 	emulator_args.push_back ("-grpc");
 	emulator_args.push_back (config.GetGrpcPort ());
@@ -110,7 +108,8 @@ main (int argc, char *argv[]) {
 	if (command == "install") {
 		std::string app_label;
 		std::string package_name;
-		if (!adb.InstallApk (argument, app_label, package_name))
+		std::string aapt_path = config.GetAaptPath ();
+		if (!adb.InstallApk (argument, app_label, package_name, aapt_path))
 			return 1;
 		try {
 			config_reader.WriteAppPackage (

@@ -13,7 +13,8 @@ class AdbController {
 	bool InstallApk (
 	        const std::string &apk_path,
 	        std::string &app_label,
-	        std::string &package_name);
+	        std::string &package_name,
+	        std::string &aapt_path);
 
   private:
 	std::string adb_path;

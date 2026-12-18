@@ -25,8 +25,8 @@ ShellQuote (const std::string &value) {
 
 std::string
 RunProgram (
-	        const std::string &program, const std::string &arguments,
-	        int &exit_code) {
+        const std::string &program, const std::string &arguments,
+        int &exit_code) {
 	const std::string command =
 	        ShellQuote (program) + " " + arguments + " 2>&1";
 	FILE *pipe = popen (command.c_str (), "r");
@@ -36,7 +36,7 @@ RunProgram (
 	}
 
 	std::string output;
-	std::array<char, 512> buffer {};
+	std::array<char, 512> buffer{};
 	while (fgets (buffer.data (), static_cast<int> (buffer.size ()), pipe) != nullptr)
 		output += buffer.data ();
 	const int status = pclose (pipe);
@@ -44,6 +44,7 @@ RunProgram (
 	return output;
 }
 
+// do not use this we have aapt path in config.json file so just get it from config.GetAaptPath();
 std::string
 FindAapt (const std::string &adb_path) {
 	const std::filesystem::path sdk_root =
@@ -68,8 +69,8 @@ FindAapt (const std::string &adb_path) {
 
 bool
 ExtractApkIdentity (
-	        const std::string &badging, std::string &app_label,
-	        std::string &package_name) {
+        const std::string &badging, std::string &app_label,
+        std::string &package_name) {
 	std::istringstream lines (badging);
 	std::string line;
 	while (std::getline (lines, line)) {
@@ -93,7 +94,7 @@ ExtractApkIdentity (
 std::string
 ExtractForegroundPackage (const std::string &activities) {
 	std::string activity;
-	for (const std::string marker : {"topResumedActivity=", "mResumedActivity:"}) {
+	for (const std::string marker : { "topResumedActivity=", "mResumedActivity:" }) {
 		const size_t marker_pos = activities.rfind (marker);
 		if (marker_pos != std::string::npos) {
 			activity = activities.substr (marker_pos + marker.size ());
@@ -118,7 +119,8 @@ IsLauncherOrSystemUi (const std::string &package) {
 }
 }
 
-AdbController::AdbController (std::string path) : adb_path (std::move (path)) {}
+AdbController::AdbController (std::string path) : adb_path (std::move (path)) {
+}
 
 std::string
 AdbController::RunCommand (const std::string &arguments, int &exit_code) const {
@@ -130,7 +132,7 @@ AdbController::RestartServer () {
 	int ignored_exit_code = -1;
 	RunCommand ("kill-server", ignored_exit_code);
 
-	auto server_pid = g_ProcessManager.Start (adb_path, {"start-server"});
+	auto server_pid = g_ProcessManager.Start (adb_path, { "start-server" });
 	if (!server_pid || !g_ProcessManager.WaitForExit (*server_pid)) {
 		std::cerr << "Could not start a fresh ADB server\n";
 		return false;
@@ -244,30 +246,34 @@ AdbController::RunApp (const std::string &package_name) {
 
 bool
 AdbController::InstallApk (
-	        const std::string &apk_path,
-	        std::string &app_label,
-	        std::string &package_name) {
-	const std::string aapt_path = FindAapt (adb_path);
+        const std::string &apk_path,
+        std::string &app_label,
+        std::string &package_name, std::string &aapt_path) {
 	if (aapt_path.empty ()) {
 		std::cerr << "Could not find aapt in the Android SDK build-tools\n";
 		return false;
 	}
 
-	int aapt_exit_code = -1;
-	const std::string badging = RunProgram (
-	        aapt_path, "dump badging " + ShellQuote (apk_path), aapt_exit_code);
-	if (aapt_exit_code != 0 ||
-	    !ExtractApkIdentity (badging, app_label, package_name)) {
-		std::cerr << "Could not read the app name and package from APK: "
-		          << apk_path << "\n";
-		if (!badging.empty ())
-			std::cerr << badging;
-		return false;
-	}
+	// forget about getting info from apk
+
+	// int aapt_exit_code = -1;
+	// const std::string badging = RunProgram (
+	//         aapt_path, "dump badging " + ShellQuote (apk_path), aapt_exit_code);
+	// if (aapt_exit_code != 0 ||
+	//     !ExtractApkIdentity (badging, app_label, package_name)) {
+	// 	std::cerr << "Could not read the app name and package from APK: "
+	// 	          << apk_path << "\n";
+	// 	if (!badging.empty ())
+	// 		std::cerr << badging;
+	// 	return false;
+	// }
 
 	int exit_code = -1;
+	// const std::string output = RunCommand (
+	//         "-s " + ShellQuote (serial) + " install " + ShellQuote (apk_path),
+	//         exit_code);
 	const std::string output = RunCommand (
-	        "-s " + ShellQuote (serial) + " install " + ShellQuote (apk_path),
+	        " install " + ShellQuote (apk_path),
 	        exit_code);
 	if (!output.empty ())
 		std::cout << output;

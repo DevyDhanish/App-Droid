@@ -4,6 +4,7 @@
     "avdmanager_path" : "/Users/daniel/Library/Android/sdk/cmdline-tools/23.0/bin/avdmanager",
     "adb_path" : "/Users/daniel/Library/Android/sdk/platform-tools/adb",
     "grpc_port" : "5567",
+    "aapt_path" : "/Users/daniel/Library/Android/sdk/build-tools/36.0.0/aapt2",
     "app_packages": {
         "youtube": "com.google.android.youtube"
     }
